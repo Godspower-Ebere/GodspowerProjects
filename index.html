@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Godspower | Full Stack Developer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mac: {
+                            red: '#FF5F57',
+                            yellow: '#FEBC2E',
+                            green: '#28C840',
+                            dark: '#1E1E1E'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { overflow: hidden; user-select: none; }
+        
+        .wallpaper {
+            background: url('https://4kwallpapers.com/images/wallpapers/macos-monterey-stock-orange-purple-dark-mode-layers-5k-4480x2520-5893.jpg') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .glass-dark {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dock-icon {
+            transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            transform-origin: bottom;
+        }
+        .dock-icon:hover {
+            transform: scale(1.2) translateY(-10px);
+            margin: 0 8px;
+        }
+
+        .window {
+            transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.2s;
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        #boot-screen { transition: opacity 1s ease-out; z-index: 9999; }
+    </style>
+</head>
+<body class="wallpaper h-screen w-screen text-gray-800 font-sans antialiased">
+
+    <div id="boot-screen" class="fixed inset-0 bg-black flex flex-col items-center justify-center text-white">
+        <i class="fab fa-apple text-6xl mb-8 text-white"></i>
+        <div class="w-48 h-1 bg-gray-700 rounded-full overflow-hidden">
+            <div id="loading-bar" class="h-full bg-white w-0 transition-all duration-[2000ms] ease-out"></div>
+        </div>
+    </div>
+
+    <div class="absolute top-0 w-full h-8 glass-dark text-white flex justify-between items-center px-4 text-xs font-medium z-50 shadow-sm">
+        <div class="flex items-center gap-4">
+            <i class="fab fa-apple text-sm hover:text-gray-300 cursor-pointer"></i>
+            <span class="font-bold">Godspower</span>
+            <span class="hidden sm:block cursor-pointer hover:text-gray-300">File</span>
+            <span class="hidden sm:block cursor-pointer hover:text-gray-300">Edit</span>
+            <span class="hidden sm:block cursor-pointer hover:text-gray-300">View</span>
+            <span class="hidden sm:block cursor-pointer hover:text-gray-300">Window</span>
+            <span class="hidden sm:block cursor-pointer hover:text-gray-300">Help</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <i class="fas fa-battery-full"></i>
+            <i class="fas fa-wifi"></i>
+            <span id="clock"></span>
+        </div>
+    </div>
+
+    <div class="absolute top-12 right-4 flex flex-col gap-6 items-end z-40 pointer-events-auto">
+        <div onclick="openApp('finder')" class="group flex flex-col items-center gap-1 cursor-pointer w-24 hover:bg-white/5 rounded-lg p-1 transition-colors">
+            <img src="https://cdn-icons-png.flaticon.com/512/3767/3767084.png" class="w-16 drop-shadow-2xl group-active:opacity-70 transition duration-100">
+            <span class="text-white text-xs font-bold bg-white/10 px-2 py-0.5 rounded backdrop-blur-md shadow-sm">About Me</span>
+        </div>
+        
+        <div onclick="openApp('safari')" class="group flex flex-col items-center gap-1 cursor-pointer w-24 hover:bg-white/5 rounded-lg p-1 transition-colors">
+            <img src="https://cdn-icons-png.flaticon.com/512/3094/3094851.png" class="w-16 drop-shadow-2xl group-active:opacity-70 transition duration-100">
+            <span class="text-white text-xs font-bold bg-white/10 px-2 py-0.5 rounded backdrop-blur-md shadow-sm">My Projects</span>
+        </div>
+        
+        <div onclick="window.open('https://github.com/Godspower-Ebere', '_blank')" class="group flex flex-col items-center gap-1 cursor-pointer w-24 hover:bg-white/5 rounded-lg p-1 transition-colors">
+            <img src="https://cdn-icons-png.flaticon.com/512/25/25231.png" class="w-16 drop-shadow-2xl invert group-active:opacity-70 transition duration-100">
+            <span class="text-white text-xs font-bold bg-white/10 px-2 py-0.5 rounded backdrop-blur-md shadow-sm">GitHub</span>
+        </div>
+    </div>
+
+    <div id="win-finder" class="window absolute top-20 left-4 md:left-32 w-[90%] md:w-[800px] h-[500px] bg-[#F5F5F5] rounded-xl shadow-2xl flex flex-col hidden overflow-hidden border border-gray-400/50">
+        <div class="flex h-full">
+            <div class="w-48 bg-gray-200/50 backdrop-blur-xl border-r border-gray-300 hidden sm:flex flex-col p-4 pt-10 gap-2">
+                <div class="text-[10px] font-bold text-gray-400 pl-2 mb-1 uppercase tracking-wider">Favorites</div>
+                <div class="flex items-center gap-2 px-2 py-1 bg-blue-500 text-white rounded cursor-pointer"><i class="fas fa-user-circle"></i> About Me</div>
+                <div onclick="openApp('safari')" class="flex items-center gap-2 px-2 py-1 text-gray-600 hover:bg-black/5 rounded cursor-pointer"><i class="fas fa-briefcase"></i> Projects</div>
+                <div onclick="openApp('vscode')" class="flex items-center gap-2 px-2 py-1 text-gray-600 hover:bg-black/5 rounded cursor-pointer"><i class="fas fa-code"></i> Skills</div>
+                <div onclick="openApp('mail')" class="flex items-center gap-2 px-2 py-1 text-gray-600 hover:bg-black/5 rounded cursor-pointer"><i class="fas fa-paper-plane"></i> Contact</div>
+            </div>
+            
+            <div class="flex-1 flex flex-col bg-white">
+                <div class="h-12 bg-gray-100 border-b flex items-center px-4 justify-between window-header cursor-grab active:cursor-grabbing select-none">
+                    <div class="flex gap-2 group">
+                        <button onclick="closeApp('finder')" class="w-3 h-3 rounded-full bg-mac-red hover:brightness-75 border border-red-600/20"></button>
+                        <button onclick="minimizeApp('finder')" class="w-3 h-3 rounded-full bg-mac-yellow hover:brightness-75 border border-yellow-500/20"></button>
+                        <button class="w-3 h-3 rounded-full bg-mac-green hover:brightness-75 border border-green-500/20"></button>
+                    </div>
+                    <div class="font-bold text-gray-600 text-sm flex gap-2 items-center">
+                        <i class="fas fa-folder text-blue-400"></i> Godspower Portfolio
+                    </div>
+                    <div class="w-10"></div>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-8">
+                    <div class="flex flex-col md:flex-row gap-8 items-start">
+                        <div class="w-32 h-32 flex-shrink-0 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-full border-4 border-white shadow-lg overflow-hidden">
+                             <img src="https://godspower-portfolio.vercel.app/assets/file.jpg" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <h1 class="text-3xl font-bold text-gray-800">Godspower Ebere</h1>
+                            <p class="text-blue-600 font-semibold mb-4">Professional Full Stack Developer</p>
+                            <p class="text-gray-600 text-sm leading-relaxed mb-4">
+                                I am a passionate Web Developer based in <b>Lagos, Nigeria</b>. I specialize in building high-quality websites and applications using modern technologies like React, Node.js, and WordPress.
+                            </p>
+                            <div class="flex gap-3 mt-4">
+                                <button onclick="openApp('safari')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-md text-sm shadow transition">View Work</button>
+                                <button onclick="openApp('mail')" class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-1.5 rounded-md text-sm shadow-sm transition">Contact Me</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="win-safari" class="window absolute top-10 left-0 md:left-[15%] w-full md:w-[900px] h-[90%] md:h-[650px] bg-white rounded-xl shadow-2xl flex flex-col hidden overflow-hidden border border-gray-400/50">
+        <div class="h-10 bg-[#F1F1F1] border-b border-gray-300 flex items-center px-4 gap-4 window-header cursor-grab active:cursor-grabbing">
+            <div class="flex gap-2 group">
+                <button onclick="closeApp('safari')" class="w-3 h-3 rounded-full bg-mac-red border border-red-600/20"></button>
+                <button onclick="minimizeApp('safari')" class="w-3 h-3 rounded-full bg-mac-yellow border border-yellow-500/20"></button>
+                <button class="w-3 h-3 rounded-full bg-mac-green border border-green-500/20"></button>
+            </div>
+            <div class="flex gap-4 text-gray-500 text-sm">
+                <i class="fas fa-chevron-left hover:text-gray-800"></i>
+                <i class="fas fa-chevron-right hover:text-gray-800"></i>
+            </div>
+            <div class="flex-1 bg-white rounded-md h-6 flex items-center justify-center text-xs text-gray-500 shadow-sm border border-gray-200">
+                <i class="fas fa-lock text-[10px] mr-1"></i> godspower-portfolio.vercel.app/projects
+            </div>
+            <i class="fas fa-redo-alt text-gray-500 text-xs hover:rotate-180 transition duration-500 cursor-pointer"></i>
+        </div>
+
+        <div class="flex-1 overflow-y-auto bg-gray-50 p-6" id="project-container">
+        </div>
+    </div>
+
+    <div id="win-vscode" class="window absolute top-16 left-8 md:left-[25%] w-[90%] md:w-[700px] h-[500px] bg-[#1E1E1E] rounded-xl shadow-2xl flex flex-col hidden overflow-hidden border border-black/50 text-gray-300 font-mono text-sm">
+        <div class="h-8 bg-[#3C3C3C] flex items-center px-4 window-header cursor-grab active:cursor-grabbing">
+            <div class="flex gap-2 mr-4">
+                <button onclick="closeApp('vscode')" class="w-3 h-3 rounded-full bg-mac-red"></button>
+                <button onclick="minimizeApp('vscode')" class="w-3 h-3 rounded-full bg-mac-yellow"></button>
+                <button class="w-3 h-3 rounded-full bg-mac-green"></button>
+            </div>
+            <span class="text-xs text-gray-400 mx-auto">skills.json - Visual Studio Code</span>
+        </div>
+        <div class="flex flex-1">
+            <div class="w-12 bg-[#333333] flex flex-col items-center py-4 gap-4 border-r border-[#1e1e1e]">
+                <i class="fas fa-files text-white opacity-90 border-l-2 border-white pl-3"></i>
+                <i class="fas fa-search opacity-50"></i>
+                <i class="fas fa-code-branch opacity-50"></i>
+            </div>
+            <div class="flex-1 p-4 overflow-y-auto">
+                <div class="flex">
+                    <div class="text-gray-600 text-right pr-4 select-none mr-2 border-r border-gray-700">
+                        1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11
+                    </div>
+                    <div>
+                        <span class="text-yellow-300">{</span><br>
+                        &nbsp;&nbsp;<span class="text-blue-300">"frontend"</span>: [<span class="text-orange-300">"HTML5"</span>, <span class="text-orange-300">"CSS3/SASS"</span>, <span class="text-orange-300">"Bootstrap"</span>, <span class="text-orange-300">"Tailwind"</span>, <span class="text-orange-300">"React.js"</span>],<br>
+                        &nbsp;&nbsp;<span class="text-blue-300">"backend"</span>: [<span class="text-orange-300">"PHP"</span>, <span class="text-orange-300">"Node.js"</span>, <span class="text-orange-300">"MySQL"</span>],<br>
+                        &nbsp;&nbsp;<span class="text-blue-300">"cms"</span>: [<span class="text-orange-300">"WordPress"</span>],<br>
+                        &nbsp;&nbsp;<span class="text-blue-300">"tools"</span>: [<span class="text-orange-300">"Git"</span>, <span class="text-orange-300">"GitHub"</span>, <span class="text-orange-300">"VS Code"</span>]<br>
+                        <span class="text-yellow-300">}</span>
+                        
+                        <div class="mt-8 grid grid-cols-4 gap-4 text-center">
+                            <i class="fab fa-wordpress text-4xl text-blue-400"></i>
+                            <i class="fab fa-react text-4xl text-cyan-400"></i>
+                            <i class="fab fa-php text-4xl text-purple-400"></i>
+                            <i class="fab fa-js text-4xl text-yellow-400"></i>
+                            <i class="fab fa-html5 text-4xl text-orange-500"></i>
+                            <i class="fab fa-css3 text-4xl text-blue-500"></i>
+                            <i class="fab fa-bootstrap text-4xl text-purple-600"></i>
+                            <i class="fab fa-github text-4xl text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="win-mail" class="window absolute top-24 left-10 md:left-[30%] w-[90%] md:w-[600px] h-[450px] bg-white rounded-xl shadow-2xl flex flex-col hidden overflow-hidden border border-gray-400/50">
+        <div class="h-10 bg-gray-100 border-b flex items-center px-4 justify-between window-header cursor-grab active:cursor-grabbing">
+            <div class="flex gap-2">
+                <button onclick="closeApp('mail')" class="w-3 h-3 rounded-full bg-mac-red"></button>
+                <button onclick="minimizeApp('mail')" class="w-3 h-3 rounded-full bg-mac-yellow"></button>
+                <button class="w-3 h-3 rounded-full bg-mac-green"></button>
+            </div>
+            <div class="font-semibold text-gray-500 text-sm">New Message</div>
+            <div class="w-10"></div>
+        </div>
+        <div class="flex-1 p-8 flex flex-col items-center justify-center text-center">
+            <div class="w-16 h-16 bg-blue-500 rounded-2xl flex items-center justify-center shadow-lg mb-4 text-white text-3xl">
+                <i class="fas fa-paper-plane"></i>
+            </div>
+            <h2 class="text-xl font-bold text-gray-800 mb-2">Let's Connect</h2>
+            <p class="text-gray-500 mb-6 text-sm">I'm currently available for freelance projects and full-time roles.</p>
+            
+            <div class="w-full max-w-sm space-y-3 text-left">
+                <a href="mailto:eberechukwurosemary2021@gmail.com" class="flex items-center gap-3 p-3 bg-gray-50 border rounded-lg hover:bg-blue-50 transition group">
+                    <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center"><i class="fas fa-envelope"></i></div>
+                    <div>
+                        <div class="text-[10px] text-gray-400 uppercase font-bold">Email</div>
+                        <div class="text-xs font-medium text-gray-800 truncate w-48">eberechukwurosemary2021@gmail.com</div>
+                    </div>
+                </a>
+                <a href="tel:+2347040731915" class="flex items-center gap-3 p-3 bg-gray-50 border rounded-lg hover:bg-green-50 transition group">
+                    <div class="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center"><i class="fas fa-phone"></i></div>
+                    <div>
+                        <div class="text-[10px] text-gray-400 uppercase font-bold">Phone</div>
+                        <div class="text-sm font-medium text-gray-800">+234 704 073 1915</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="fixed bottom-4 left-0 w-full flex justify-center z-[100]">
+        <div class="glass px-3 pb-3 pt-3 rounded-2xl flex gap-3 items-end border border-white/20 shadow-2xl scale-90 md:scale-100 origin-bottom">
+            
+            <div onclick="openApp('finder')" class="dock-icon w-12 h-12 relative cursor-pointer">
+                <img src="https://cdn-icons-png.flaticon.com/512/3767/3767084.png" class="w-full h-full object-contain">
+                <div id="dot-finder" class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 bg-black/60 rounded-full hidden"></div>
+            </div>
+
+            <div onclick="openApp('safari')" class="dock-icon w-12 h-12 relative cursor-pointer">
+                <img src="https://cdn-icons-png.flaticon.com/512/5968/5968933.png" class="w-full h-full object-contain bg-white rounded-xl p-1 shadow-sm">
+                <div id="dot-safari" class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 bg-black/60 rounded-full hidden"></div>
+            </div>
+
+            <div onclick="openApp('vscode')" class="dock-icon w-12 h-12 relative cursor-pointer">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/9/9a/Visual_Studio_Code_1.35_icon.svg" class="w-full h-full object-contain">
+                <div id="dot-vscode" class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 bg-black/60 rounded-full hidden"></div>
+            </div>
+
+            <div onclick="openApp('mail')" class="dock-icon w-12 h-12 relative cursor-pointer">
+                <img src="https://cdn-icons-png.flaticon.com/512/732/732200.png" class="w-full h-full object-contain">
+                <div id="dot-mail" class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 bg-black/60 rounded-full hidden"></div>
+            </div>
+
+            <div class="w-[1px] h-10 bg-gray-400/40 mx-1"></div>
+
+            <div class="dock-icon w-12 h-12 relative cursor-pointer">
+                <div class="w-full h-full bg-gradient-to-b from-gray-200 to-gray-400 rounded-xl flex items-center justify-center border border-gray-300 shadow-inner">
+                    <i class="fas fa-trash text-gray-600"></i>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const projects = [
+            {
+                title: "Metro Asset Properties",
+                desc: "A professional real estate platform built with WordPress for property listings and asset management.",
+                img: "https://godspower-portfolio.vercel.app/assets/metro.png",
+                github: null,
+                live: "https://metroasset.com.ng/",
+                stack: ["WordPress"],
+                category: "wp"
+            },
+            {
+                title: "USA COMPUTER IT",
+                desc: "Corporate IT services website featuring service catalogs and contact integration.",
+                img: "https://godspower-portfolio.vercel.app/assets/usa.png",
+                github: null,
+                live: "https://usacomputerit.com/",
+                stack: ["WordPress"],
+                category: "wp"
+            },
+            {
+                title: "My First Portfolio",
+                desc: "My initial portfolio site built to demonstrate React component structure.",
+                img: "https://godspower-portfolio.vercel.app/assets/ww.png",
+                github: "https://github.com/Godspower-Ebere/GodspowerPortfolio",
+                live: "https://godspower-portfolio.vercel.app/",
+                stack: ["React", "Tailwind"],
+                category: "code"
+            },
+            {
+                title: "Waitech Computer Engineering",
+                desc: "Marketing website for a computer engineering firm with responsive design.",
+                img: "https://godspower-portfolio.vercel.app/assets/p2-Uirdh7QV.jpg",
+                github: "https://github.com/Godspower-Ebere/waitechcomputerengineering",
+                live: "https://waitechcomputerengineering.vercel.app/",
+                stack: ["React", "Tailwind"],
+                category: "code"
+            },
+            {
+                title: "Urflyntym Travels & Tours",
+                desc: "A travel agency portal allowing users to explore destinations and booking options.",
+                img: "https://godspower-portfolio.vercel.app/assets/p1-DLypCq-3.jpg",
+                github: "https://github.com/Godspower-Ebere/urflyntym",
+                live: "https://urflyntym.vercel.app/",
+                stack: ["HTML", "Bootstrap", "JS"],
+                category: "code"
+            },
+            {
+                title: "PHP Chatting Web App",
+                desc: "Full-stack messaging application with AJAX for real-time communication.",
+                img: "https://godspower-portfolio.vercel.app/assets/p8-BsETOvTo.jpg",
+                github: "https://github.com/Godspower-Ebere/CHAT-APP-WITH-AJAX-PHP",
+                live: null,
+                stack: ["PHP", "MySQL", "SASS", "JS"],
+                category: "code"
+            },
+            {
+                title: "Rock-Paper-Scissors",
+                desc: "Interactive web game featuring game logic and score tracking.",
+                img: "https://godspower-portfolio.vercel.app/assets/p5-C2kgWFSk.jpg",
+                github: "https://github.com/Godspower-Ebere/ROCK-PAPER-SCISSORS",
+                live: "https://rock-paper-scissors-lake-psi.vercel.app/",
+                stack: ["HTML", "Bootstrap", "JS"],
+                category: "code"
+            },
+            {
+                title: "Easy Bank Landing Page",
+                desc: "Modern Fintech landing page implementation based on Frontend Mentor designs.",
+                img: "https://godspower-portfolio.vercel.app/assets/p4-CDB-j0dW.jpg",
+                github: "https://github.com/Godspower-Ebere/easy-bank-landing-page",
+                live: "https://easy-bank-landing-page-psi-liart.vercel.app/",
+                stack: ["HTML", "Bootstrap", "JS"],
+                category: "code"
+            },
+            {
+                title: "News Homepage",
+                desc: "A grid-based news layout focusing on CSS Grid and Flexbox techniques.",
+                img: "https://godspower-portfolio.vercel.app/assets/p6-DRmMsQUU.jpg",
+                github: "https://github.com/Godspower-Ebere/news-homepage",
+                live: "https://news-homepage-pi-eight.vercel.app/",
+                stack: ["HTML", "CSS", "JS"],
+                category: "code"
+            },
+            {
+                title: "Huddle Landing Page",
+                desc: "Responsive landing page with curved sections and feature highlights.",
+                img: "https://godspower-portfolio.vercel.app/assets/p3-BMFLPD9M.jpg",
+                github: "https://github.com/Godspower-Ebere/Huddle-Landing-Page",
+                live: "https://huddle-landing-page-phi-flame.vercel.app/",
+                stack: ["HTML", "Bootstrap", "JS"],
+                category: "code"
+            }
+        ];
+
+        function renderProjects() {
+            const container = document.getElementById('project-container');
+            let html = '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-12">';
+            
+            projects.forEach(p => {
+                const badges = p.stack.map(tech => {
+                    let color = 'bg-gray-100 text-gray-600';
+                    if(tech.includes('React')) color = 'bg-blue-100 text-blue-600';
+                    if(tech.includes('WordPress')) color = 'bg-blue-900 text-white';
+                    if(tech.includes('PHP')) color = 'bg-purple-100 text-purple-600';
+                    if(tech.includes('HTML')) color = 'bg-orange-100 text-orange-600';
+                    return `<span class="px-2 py-1 rounded text-[10px] font-semibold ${color}">${tech}</span>`;
+                }).join('');
+
+                let links = '';
+                if(p.live) links += `<a href="${p.live}" target="_blank" class="flex-1 bg-blue-600 text-white text-center py-2 rounded text-xs font-medium hover:bg-blue-700 transition">View Live</a>`;
+                if(p.github) links += `<a href="${p.github}" target="_blank" class="flex-1 bg-gray-200 text-gray-700 text-center py-2 rounded text-xs font-medium hover:bg-gray-300 transition">GitHub</a>`;
+                if(!p.github && !p.live) links += `<span class="text-xs text-gray-400 italic">Internal Project</span>`;
+
+                html += `
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition border border-gray-200 flex flex-col h-full">
+                    <div class="h-40 bg-gray-100 overflow-hidden relative group">
+                        <img src="${p.img}" alt="${p.title}" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" onerror="this.src='https://via.placeholder.com/400x200?text=No+Image'">
+                        ${p.category === 'wp' ? '<div class="absolute top-2 right-2 bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded shadow">WordPress</div>' : ''}
+                    </div>
+                    <div class="p-4 flex flex-col flex-1">
+                        <h3 class="font-bold text-gray-800 text-base mb-1 truncate" title="${p.title}">${p.title}</h3>
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-2 flex-1">${p.desc}</p>
+                        <div class="flex flex-wrap gap-1 mb-4">
+                            ${badges}
+                        </div>
+                        <div class="flex gap-2 mt-auto">
+                            ${links}
+                        </div>
+                    </div>
+                </div>
+                `;
+            });
+            html += '</div>';
+            
+            html += `
+            <div class="text-center text-gray-400 text-xs mt-8 pb-4">
+                Designed & Built by Godspower Ebere © 2025
+            </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        let highestZ = 100;
+
+        function bringToFront(el) {
+            highestZ++;
+            el.style.zIndex = highestZ;
+        }
+
+        function openApp(appId) {
+            const win = document.getElementById(`win-${appId}`);
+            const dot = document.getElementById(`dot-${appId}`);
+            
+            if (win) {
+                if (win.classList.contains('hidden')) {
+                    win.classList.remove('hidden');
+                    
+                    win.style.transform = 'scale(0.95)';
+                    win.style.opacity = '0';
+                    
+                    void win.offsetWidth; 
+
+                    win.style.transform = 'scale(1)';
+                    win.style.opacity = '1';
+                } else {
+                    win.style.transform = 'scale(1.02)';
+                    setTimeout(() => win.style.transform = 'scale(1)', 150);
+                }
+                bringToFront(win);
+            }
+            if (dot) dot.classList.remove('hidden');
+        }
+
+        function closeApp(appId) {
+            const win = document.getElementById(`win-${appId}`);
+            const dot = document.getElementById(`dot-${appId}`);
+            
+            if (win) {
+                win.style.opacity = '0';
+                win.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    win.classList.add('hidden');
+                }, 200);
+            }
+            if (dot) dot.classList.add('hidden');
+        }
+
+        function minimizeApp(appId) {
+            const win = document.getElementById(`win-${appId}`);
+            if (win) {
+                win.style.transform = 'scale(0) translateY(500px)';
+                win.style.opacity = '0';
+                setTimeout(() => {
+                    win.classList.add('hidden');
+                }, 200);
+            }
+        }
+
+        document.querySelectorAll('.window').forEach(win => {
+            const header = win.querySelector('.window-header');
+            win.addEventListener('mousedown', () => bringToFront(win));
+
+            let isDragging = false;
+            let startX, startY, initialLeft, initialTop;
+
+            header.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                const rect = win.getBoundingClientRect();
+                initialLeft = rect.left;
+                initialTop = rect.top;
+                win.style.transition = 'none';
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                win.style.left = `${initialLeft + dx}px`;
+                win.style.top = `${initialTop + dy}px`;
+            });
+
+            document.addEventListener('mouseup', () => {
+                if (isDragging) {
+                    isDragging = false;
+                    win.style.transition = '';
+                }
+            });
+        });
+
+        function updateClock() {
+            const now = new Date();
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const time = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+            const date = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            document.getElementById('clock').innerText = `${days[now.getDay()]} ${date} ${time}`;
+        }
+
+        window.onload = () => {
+            renderProjects();
+            setInterval(updateClock, 1000);
+            updateClock();
+            
+            setTimeout(() => {
+                document.getElementById('loading-bar').style.width = '100%';
+            }, 100);
+            setTimeout(() => {
+                document.getElementById('boot-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('boot-screen').style.display = 'none';
+                    openApp('finder');
+                }, 1000);
+            }, 2000);
+        };
+
+    </script>
+</body>
+</html>
